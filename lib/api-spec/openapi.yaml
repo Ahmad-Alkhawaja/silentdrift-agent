@@ -1,0 +1,208 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 1.0.0
+  description: SilentDrift deterministic equipment monitoring
+servers:
+  - url: /api
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HealthStatus" }
+  /simulation:
+    get:
+      operationId: getSimulation
+      parameters:
+        - { name: day, in: query, schema: { type: integer, minimum: 1, maximum: 180, default: 36 } }
+        - { name: equipment, in: query, schema: { type: string, default: refrigerator } }
+        - { name: rate, in: query, schema: { type: number, minimum: 0.01, maximum: 2, default: 0.15 } }
+      responses:
+        "200":
+          description: Simulation and ordered execution trace
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Simulation" }
+  /scenarios:
+    get:
+      operationId: getScenarios
+      responses:
+        "200":
+          description: Four repeatable fault scenarios
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Scenario" } }
+  /decisions:
+    get:
+      operationId: getDecisions
+      responses:
+        "200":
+          description: Human decision audit log
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Decision" } }
+    post:
+      operationId: createDecision
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DecisionInput" }
+      responses:
+        "201":
+          description: Recorded only, no external action
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Decision" }
+  /explanation:
+    post:
+      operationId: createExplanation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ExplanationInput" }
+      responses:
+        "200":
+          description: Cached optional executive explanation
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Explanation" }
+  /dataset:
+    get:
+      operationId: downloadDataset
+      responses:
+        "200":
+          description: Download synthetic CSV
+          content:
+            text/csv:
+              schema: { type: string }
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string }
+    Scenario:
+      type: object
+      required: [id, equipment, name, business, context, start_day, trigger_day, end_day, description]
+      properties:
+        id: { type: integer }
+        equipment: { type: string }
+        name: { type: string }
+        business: { type: string }
+        context: { type: string }
+        start_day: { type: integer }
+        trigger_day: { type: integer }
+        end_day: { type: integer }
+        description: { type: string }
+    EnergyRow:
+      type: object
+      required: [day, date, equipment_type, operating_hours, outside_temp_c, daily_utility_kwh, baseline_expected_kwh, threshold_kwh, deviation_pct, is_peak_or_night_context, injected_fault_scenario]
+      properties:
+        day: { type: integer }
+        date: { type: string }
+        equipment_type: { type: string }
+        operating_hours: { type: number }
+        outside_temp_c: { type: number }
+        daily_utility_kwh: { type: number }
+        baseline_expected_kwh: { type: number }
+        threshold_kwh: { type: number }
+        deviation_pct: { type: number }
+        is_peak_or_night_context: { type: string }
+        injected_fault_scenario: { type: string }
+    Drift:
+      type: object
+      required: [drift_flag, consecutive_days, percentage_deviation]
+      properties:
+        drift_flag: { type: boolean }
+        consecutive_days: { type: integer }
+        percentage_deviation: { type: number }
+    Fault:
+      type: object
+      required: [suspected_equipment, fault_hypothesis, failure_likelihood, horizon, evidence]
+      properties:
+        suspected_equipment: { type: string }
+        fault_hypothesis: { type: string }
+        failure_likelihood: { type: number }
+        horizon: { type: string }
+        evidence: { type: string }
+    Plan:
+      type: object
+      required: [daily_wasted_kwh, daily_wasted_cost, maintenance_cost, downtime_loss, expected_risk_cost, wasted_energy_21_days, net_expected_savings, specialist, maintenance_window, recommendation]
+      properties:
+        daily_wasted_kwh: { type: number }
+        daily_wasted_cost: { type: number }
+        maintenance_cost: { type: number }
+        downtime_loss: { type: number }
+        expected_risk_cost: { type: number }
+        wasted_energy_21_days: { type: number }
+        net_expected_savings: { type: number }
+        specialist: { type: string }
+        maintenance_window: { type: string }
+        recommendation: { type: string }
+    Trace:
+      type: object
+      required: [step, tool, status, summary, output]
+      properties:
+        step: { type: integer }
+        tool: { type: string }
+        status: { type: string }
+        summary: { type: string }
+        output: { type: object, additionalProperties: true }
+    Simulation:
+      type: object
+      required: [day, equipment, current, history, drift, fault, plan, trace, explanation, mode, llm_available, guardrails, total_wasted_kwh, total_wasted_cost, alert_id]
+      properties:
+        day: { type: integer }
+        equipment: { type: string }
+        current: { $ref: "#/components/schemas/EnergyRow" }
+        history: { type: array, items: { $ref: "#/components/schemas/EnergyRow" } }
+        drift: { $ref: "#/components/schemas/Drift" }
+        fault: { $ref: "#/components/schemas/Fault" }
+        plan: { $ref: "#/components/schemas/Plan" }
+        trace: { type: array, items: { $ref: "#/components/schemas/Trace" } }
+        explanation: { type: string }
+        mode: { type: string }
+        llm_available: { type: boolean }
+        guardrails: { type: array, items: { type: string } }
+        total_wasted_kwh: { type: number }
+        total_wasted_cost: { type: number }
+        alert_id: { type: string }
+    DecisionInput:
+      type: object
+      required: [day, equipment, decision]
+      properties:
+        day: { type: integer, minimum: 1, maximum: 180 }
+        equipment: { type: string }
+        decision: { type: string, enum: [approve, defer, reject] }
+        note: { type: string, maxLength: 500 }
+    Decision:
+      type: object
+      required: [id, day, equipment, decision, note, created_at, alert_id]
+      properties:
+        id: { type: integer }
+        day: { type: integer }
+        equipment: { type: string }
+        decision: { type: string }
+        note: { type: string }
+        created_at: { type: string }
+        alert_id: { type: string }
+    ExplanationInput:
+      type: object
+      required: [day, equipment]
+      properties:
+        day: { type: integer, minimum: 1, maximum: 180 }
+        equipment: { type: string }
+    Explanation:
+      type: object
+      required: [text, mode]
+      properties:
+        text: { type: string }
+        mode: { type: string }

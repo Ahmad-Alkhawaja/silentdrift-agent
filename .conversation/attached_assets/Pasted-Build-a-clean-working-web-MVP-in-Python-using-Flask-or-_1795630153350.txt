@@ -1,0 +1,34 @@
+Build a clean, working web MVP in Python (using Flask or Streamlit) on Replit for an AI Agent called "SilentDrift Agent" under the Small & Medium Businesses track for RoboCraft 2.0.0.
+Keep the architecture lightweight, modular, and self-contained so it runs reliably with minimal LLM calls and low credit usage.
+
+Core Domain & Logic:
+Small businesses (bakeries, butcher shops, cafes, dental clinics) suffer from "silent energy/utility drift" (25%–40% excess usage) 2–3 weeks before equipment failure (refrigerators, ovens, air compressors, espresso machines), without expensive IoT sensors.
+
+1. Synthetic Data Generator (`data/energy_180_days.csv`):
+Generate a realistic 180-day CSV dataset with columns:
+`day, date, equipment_type, operating_hours, outside_temp_c, daily_utility_kwh, baseline_expected_kwh, is_peak_or_night_context, injected_fault_scenario`
+Inject 4 clear gradual degradation curves across the 180 days:
+- Curve 1: Refrigerator/Cooling unit showing night-time / off-hours elevated usage (e.g., compressor/seal/gas issue).
+- Curve 2: Oven/Heating equipment showing peak-hour elevated usage (e.g., heating element degradation).
+- Curve 3: Air compressor / Espresso machine showing gradual drift leading toward failure risk.
+- Curve 4: Another distinct equipment degradation curve.
+Also include normal days and weather variations so drift detection is meaningful.
+
+2. Four Deterministic Agent Tools (`agent_tools.py`):
+Implement these exact 4 Python functions and return structured dictionaries:
+- `weather_load_normalizer(daily_utility_kwh, operating_hours, outside_temp_c, equipment_type)`: calculates normalized expected consumption for the day accounting for weather and operating hours.
+- `utility_drift_detector(history_df_or_rows)`: checks whether actual/normalized usage has a cumulative/sustained increase exceeding 12% for 3 consecutive days. Returns drift flag, consecutive days count, and percentage deviation.
+- `equipment_fault_classifier(drift_info, operating_hours, is_peak_or_night_context, equipment_type)`: matches the pattern (night/closed vs peak hours vs equipment profile) and returns suspected equipment name, fault hypothesis, and failure likelihood (%) over the next 2–3 weeks.
+- `maintenance_roi_planner(suspected_equipment, failure_likelihood, daily_wasted_kwh, electricity_rate=0.15)`: compares preventive maintenance cost vs. ongoing wasted energy cost and estimated sudden downtime/inventory loss, and recommends a specialist technician type + off-peak maintenance window.
+
+3. Agent Orchestrator & Guardrails (`agent_core.py`):
+- Build a true AI Agent orchestrator that executes steps 1 -> 2 -> 3 -> 4 cleanly.
+- Support using an LLM API (via environment variable if available, e.g., Gemini/OpenAI) to generate concise executive reasoning/explanations, AND include a clean deterministic fallback mode when no API key is set so the app always works smoothly without errors or wasted retries.
+- Enforce strict Human-in-the-Loop (HITL) and hard boundaries:
+  * Generate an Early Warning Card showing: suspected equipment, failure likelihood, daily wasted electricity cost, preventive maintenance cost vs. downtime risk, recommended specialist, and suggested off-peak slot.
+  * Provide interactive Approve / Defer / Reject buttons for the business owner.
+  * Hard guardrails (never violated): NEVER auto-book a technician, NEVER commit to a payment/invoice automatically, and NEVER send power-cutoff/shutoff commands to equipment. Clearly display these active guardrails in the UI.
+
+4. Clean Interactive UI:
+- Allow selecting a day or stepping through days (1 to 180) or jumping straight to days where the 4 injected degradation curves trigger the >12% for 3 consecutive days rule.
+- Show a clear chart of daily consumption vs. baseline/threshold, the step-by-step tool execution trace, the HITL Early Warning Card, and an audit log of human approval decisions.

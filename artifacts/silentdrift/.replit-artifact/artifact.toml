@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "SilentDrift Agent"
+description = "Python-powered early warning agent for small business equipment energy drift, with synthetic scenarios and human-controlled maintenance decisions."
+version = "1.0.0"
+id = "artifacts/silentdrift"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18541
+
+[services.development]
+run = "pnpm --filter @workspace/silentdrift run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/silentdrift", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/silentdrift/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18541"
+BASE_PATH = "/"
