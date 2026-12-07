@@ -1,6 +1,7 @@
 import { type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
-import { Activity, BookOpen, Download, ScrollText } from 'lucide-react';
+import { Activity, BookOpen, Download, ScrollText, Languages, Moon, Sun } from 'lucide-react';
+import { usePreferences } from '@/lib/preferences';
 
 const NAV = [
   { href: '/', label: 'Monitor', icon: Activity },
@@ -10,6 +11,7 @@ const NAV = [
 
 export function Shell({ children }: { children: ReactNode }) {
   const [loc] = useLocation();
+  const { language, theme, toggleLanguage, toggleTheme, t } = usePreferences();
   return (
     <div className="min-h-[100dvh] flex flex-col md:flex-row">
       <aside className="md:w-60 shrink-0 bg-sidebar text-sidebar-foreground flex md:flex-col md:sticky md:top-0 md:h-[100dvh]">
@@ -21,7 +23,7 @@ export function Shell({ children }: { children: ReactNode }) {
             </svg>
             <span className="display text-xl">SilentDrift</span>
           </div>
-          <p className="mt-1 text-[11px] uppercase tracking-[0.18em] text-sidebar-foreground/50">Agent / early warning</p>
+          <p className="mt-1 text-[11px] uppercase tracking-[0.18em] text-sidebar-foreground/70">{t('Agent / early warning')}</p>
         </div>
         <nav className="flex md:flex-col gap-1 p-2 md:px-3 flex-1 overflow-x-auto">
           {NAV.map(({ href, label, icon: Icon }) => {
@@ -34,7 +36,7 @@ export function Shell({ children }: { children: ReactNode }) {
                 className={`flex items-center gap-2.5 rounded-md px-3 py-2 text-sm whitespace-nowrap transition-colors ${active ? 'bg-sidebar-accent text-sidebar-accent-foreground' : 'text-sidebar-foreground/65 hover:text-sidebar-foreground hover:bg-sidebar-accent/50'}`}
               >
                 <Icon className={`h-4 w-4 ${active ? 'text-sidebar-primary' : ''}`} />
-                {label}
+                {t(label)}
               </Link>
             );
           })}
@@ -46,13 +48,32 @@ export function Shell({ children }: { children: ReactNode }) {
             data-testid="link-download-dataset"
             className="flex items-center gap-2 rounded-md border border-sidebar-border px-3 py-2 text-sidebar-foreground/85 hover:bg-sidebar-accent"
           >
-            <Download className="h-3.5 w-3.5" /> Synthetic dataset (CSV)
+            <Download className="h-3.5 w-3.5" /> {t('Synthetic dataset (CSV)')}
           </a>
-          <p>RoboCraft 2.0.0 · SMB track</p>
-          <p>Synthetic data. Likelihoods are heuristic and unvalidated.</p>
+          <p>{t('RoboCraft 2.0.0 · SMB track')}</p>
+          <p>{t('Synthetic data. Likelihoods are heuristic and unvalidated.')}</p>
         </div>
       </aside>
-      <main className="flex-1 min-w-0">{children}</main>
+      <main className="flex-1 min-w-0">
+        <header className="preferences-bar">
+          <span className="text-xs text-muted-foreground hidden sm:block">SilentDrift <span className="opacity-50">/</span> {t('Agent / early warning')}</span>
+          <div className="flex items-center gap-2 ms-auto">
+            <button type="button" className="preference-toggle" onClick={toggleLanguage}
+              data-testid="button-language" aria-label={language === 'en' ? 'Switch to Arabic' : 'التبديل إلى الإنجليزية'}
+              aria-pressed={language === 'ar'}>
+              <Languages size={15} aria-hidden="true" />
+              <span dir="ltr"><span lang="en" className={language === 'en' ? 'selected' : ''}>EN</span><span className="px-1.5 opacity-40">/</span><span lang="ar" className={language === 'ar' ? 'selected' : ''}>عربي</span></span>
+            </button>
+            <button type="button" className="preference-toggle" onClick={toggleTheme}
+              data-testid="button-theme" aria-pressed={theme === 'dark'}
+              aria-label={language === 'ar' ? (theme === 'light' ? 'تفعيل الوضع الداكن' : 'تفعيل الوضع الفاتح') : (theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode')}>
+              {theme === 'dark' ? <Moon size={15} aria-hidden="true" /> : <Sun size={15} aria-hidden="true" />}
+              <span><span className={theme === 'dark' ? 'selected' : ''}>{language === 'ar' ? 'داكن' : 'Dark'}</span><span className="px-1.5 opacity-40">/</span><span className={theme === 'light' ? 'selected' : ''}>{language === 'ar' ? 'فاتح' : 'Light'}</span></span>
+            </button>
+          </div>
+        </header>
+        {children}
+      </main>
     </div>
   );
 }

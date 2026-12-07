@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap');
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @plugin "@tailwindcss/typography";
@@ -440,3 +441,58 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:50;op
 .rise{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
 @keyframes pulse-ring{0%{transform:scale(.8);opacity:.7}100%{transform:scale(2.2);opacity:0}}
 .pulse-ring{animation:pulse-ring 1.6s ease-out infinite}
+
+/* Shared tokens keep every chart, tooltip, form and page in the selected theme. */
+:root.dark {
+  --background: 220 16.667% 7.059%; /* #0F1115 */
+  --card: 217.5 14.286% 10.98%; /* #181B20 */
+  --foreground: 40 20% 94%;
+  --card-foreground: 40 20% 94%;
+  --border: 218 12% 23%;
+  --card-border: 218 12% 23%;
+  --input: 218 12% 30%;
+  --popover: 218 15% 13%;
+  --popover-foreground: 40 20% 94%;
+  --popover-border: 218 12% 28%;
+  --primary: 38 92% 50%;
+  --primary-foreground: 220 17% 7%;
+  --secondary: 218 12% 18%;
+  --secondary-foreground: 40 20% 94%;
+  --muted: 218 12% 17%;
+  --muted-foreground: 218 12% 70%;
+  --accent: 38 92% 50%; /* #F59E0B */
+  --accent-foreground: 220 17% 7%;
+  --destructive: 0 80% 72%;
+  --destructive-foreground: 220 17% 7%;
+  --ring: 38 92% 50%;
+  --chart-1: 183 40% 70%;
+  --chart-2: 38 92% 55%;
+  --chart-3: 350 80% 69%;
+  --chart-4: 155 45% 63%;
+  --chart-5: 217 20% 66%;
+  --sidebar: 220 17% 6%;
+  --sidebar-foreground: 40 20% 93%;
+  --sidebar-border: 218 12% 23%;
+  --sidebar-primary: 38 92% 50%;
+  --sidebar-primary-foreground: 220 17% 7%;
+  --sidebar-accent: 218 12% 16%;
+  --sidebar-accent-foreground: 40 20% 94%;
+  --sidebar-ring: 38 92% 50%;
+}
+.preferences-bar {display:flex;align-items:center;gap:1rem;min-height:65px;padding:12px 32px;border-bottom:1px solid hsl(var(--border));background:hsl(var(--card));}
+.preference-toggle {display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:7px 12px;border:1px solid hsl(var(--border));border-radius:9px;background:hsl(var(--background));color:hsl(var(--muted-foreground));font-size:13px;white-space:nowrap;transition:background .18s,border-color .18s;}
+.preference-toggle:hover {border-color:hsl(var(--accent));background:hsl(var(--accent)/.08);}
+.preference-toggle .selected {color:hsl(var(--foreground));font-weight:600;}
+button:focus-visible,a:focus-visible,input:focus-visible {outline:2px solid hsl(var(--ring));outline-offset:3px;}
+.recharts-tooltip-wrapper {color:hsl(var(--popover-foreground));}
+html[lang="ar"] {--app-font-sans:'Noto Sans Arabic',Tahoma,sans-serif;--app-font-serif:'Noto Sans Arabic',Tahoma,sans-serif;}
+html[lang="ar"] .display {letter-spacing:0;line-height:1.6;}
+html[lang="ar"] [class*="tracking-"] {letter-spacing:normal;}
+html[dir="rtl"] .text-left {text-align:right;}
+html[dir="rtl"] .ml-auto {margin-left:0;margin-inline-start:auto;}
+html[dir="rtl"] .border-l-2 {border-left:0;border-inline-start:2px solid hsl(var(--primary));}
+html[dir="rtl"] .pl-3 {padding-left:0;padding-inline-start:.75rem;}
+.technical-output,code[dir="ltr"] {direction:ltr;unicode-bidi:isolate;text-align:left;}
+.technical-output {font-family:var(--app-font-mono);}
+@media(max-width:639px){.preferences-bar{padding:10px 16px;}.preference-toggle{min-height:40px;}}
+@media(prefers-reduced-motion:reduce){.rise,.pulse-ring{animation:none;}*{scroll-behavior:auto!important;}}

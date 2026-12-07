@@ -8,6 +8,7 @@ import Monitor from '@/pages/monitor';
 import Audit from '@/pages/audit';
 import Methodology from '@/pages/methodology';
 import { Shell } from '@/components/shell';
+import { PreferencesProvider } from '@/lib/preferences';
 import {
   Route,
   Switch,
@@ -39,6 +40,7 @@ function RoutedErrorBoundary({ children }: { children: ReactNode }) {
 
 function App() {
   return (
+    <PreferencesProvider>
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
@@ -49,6 +51,7 @@ function App() {
         <Toaster />
       </TooltipProvider>
     </QueryClientProvider>
+    </PreferencesProvider>
   );
 }
 
